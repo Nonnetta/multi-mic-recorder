@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&#22810;&#40614;&#20811;&#39118; WAV &#24405;&#38899;</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f6f2;
+      --ink: #1f2428;
+      --muted: #626b73;
+      --line: #d8dcd6;
+      --panel: #ffffff;
+      --accent: #2364aa;
+      --accent-strong: #174f8a;
+      --danger: #b4292f;
+      --ok: #207849;
+      --warn: #9c6413;
+      --shadow: 0 12px 32px rgba(31, 36, 40, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      min-height: 42px;
+      padding: 9px 14px;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #9aa7b1;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+    }
+
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 650;
+    }
+
+    .primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+      font-weight: 650;
+    }
+
+    .toolbar,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .timer {
+      margin-left: auto;
+      min-width: 112px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 750;
+    }
+
+    .status {
+      width: 100%;
+      min-height: 24px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 14px;
+    }
+
+    .devices {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .device {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 216px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .device.is-active {
+      border-color: rgba(35, 100, 170, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(35, 100, 170, 0.16);
+    }
+
+    .device-head {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .name {
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .meta,
+    .raw-item {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .meter {
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf0ed;
+      border: 1px solid #dce1dc;
+    }
+
+    .meter > span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #207849, #d89922, #b4292f);
+      transition: width 80ms linear;
+    }
+
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .download:hover {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #edf0ed;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill.ok { color: var(--ok); }
+    .pill.warn { color: var(--warn); }
+    .pill.error { color: var(--danger); }
+
+    .empty {
+      border: 1px dashed #bdc5bd;
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .raw-list {
+      display: grid;
+      gap: 9px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .raw-item {
+      border: 1px solid #e1e5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfbf9;
+    }
+
+    .raw-kind {
+      display: inline-block;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .settings {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    .config-summary {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      header { display: block; }
+      header button { margin-top: 14px; width: 100%; }
+      .toolbar > button { flex: 1 1 150px; }
+      .timer {
+        width: 100%;
+        margin-left: 0;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>&#22810;&#40614;&#20811;&#39118; WAV &#24405;&#38899;</h1>
+        <p>&#36873;&#25321;&#35201;&#24405;&#21046;&#30340;&#40614;&#20811;&#39118;&#65292;&#25353;&#19968;&#27425;&#24405;&#38899;&#65292;&#20572;&#27490;&#21518;&#27599;&#20010;&#40614;&#20811;&#39118;&#37117;&#20250;&#29983;&#25104;&#29420;&#31435; WAV &#25991;&#20214;&#12290;</p>
+      </div>
+      <button id="permissionButton" class="primary">&#25480;&#26435;&#24182;&#26816;&#27979;&#40614;&#20811;&#39118;</button>
+    </header>
+
+    <section class="toolbar" aria-label="record controls">
+      <button id="refreshButton">&#37325;&#26032;&#26816;&#27979;</button>
+      <button id="selectAllButton">&#20840;&#36873;</button>
+      <button id="recordButton" class="primary" disabled>&#24320;&#22987;&#24405;&#38899;</button>
+      <button id="stopButton" class="danger" disabled>&#20572;&#27490;&#24405;&#38899;</button>
+      <div id="timer" class="timer">00:00.0</div>
+      <div id="status" class="status">&#35831;&#20808;&#25480;&#26435;&#27983;&#35272;&#22120;&#35775;&#38382;&#40614;&#20811;&#39118;&#12290;</div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>&#21487;&#24405;&#38899;&#40614;&#20811;&#39118;</h2>
+        <div id="devices" class="devices" aria-live="polite">
+          <div class="empty">&#36824;&#27809;&#26377;&#26816;&#27979;&#21040;&#40614;&#20811;&#39118;&#12290;</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2>&#35774;&#22791;&#21517;&#21015;&#34920;</h2>
+        <div id="rawDevices" class="raw-list" aria-live="polite">
+          <div class="empty">&#31561;&#24453;&#26816;&#27979;&#12290;</div>
+        </div>
+        <p class="hint">&#22914;&#26524;&#36825;&#37324;&#20063;&#30475;&#19981;&#21040;&#22806;&#25509;&#40614;&#20811;&#39118;&#65292;&#35831;&#20808;&#22312; Windows &#35774;&#32622; &gt; &#31995;&#32479; &gt; &#22768;&#38899; &gt; &#36755;&#20837;&#20013;&#30830;&#35748;&#35774;&#22791;&#24050;&#21551;&#29992;&#12290;</p>
+        <div class="settings">
+          <h2>&#25991;&#20214;&#21517;&#35774;&#32622;</h2>
+          <label>
+            <span>&#33258;&#23450;&#20041;&#23383;&#27573;</span>
+            <input id="customFieldInput" type="text" placeholder="session1">
+          </label>
+          <label>
+            <span>&#20445;&#23384;&#25991;&#20214;&#21517;&#27169;&#26495;</span>
+            <input id="filenameTemplateInput" type="text">
+          </label>
+          <button id="saveSettingsButton" type="button">&#20445;&#23384;&#21040; TXT</button>
+          <div id="configSummary" class="config-summary"></div>
+          <p class="hint">&#25903;&#25345;&#65306;&lt;&#33258;&#23450;&#20041;&#23383;&#27573;&gt; &lt;&#26144;&#23556;&#35774;&#22791;&#35782;&#21035;&#21517;&gt; &lt;YYYYMMDD&gt;&#12290;&#23631;&#34109;&#12289;&#26144;&#23556;&#12289;&#25991;&#20214;&#21517;&#37197;&#32622;&#20998;&#21035;&#25918;&#22312; blocked-mics.txt&#12289;mic-name-map.txt&#12289;filename-settings.txt&#12290;</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const text = {
+      unsupported: "\u5f53\u524d\u6d4f\u89c8\u5668\u4e0d\u652f\u6301\u9ea6\u514b\u98ce\u8bbe\u5907\u68c0\u6d4b\u3002\u8bf7\u4f7f\u7528\u6700\u65b0\u7248 Chrome \u6216 Edge\u3002",
+      mic: "\u9ea6\u514b\u98ce",
+      waiting: "\u7b49\u5f85\u5f55\u97f3",
+      recording: "\u6b63\u5728\u5f55\u97f3",
+      generated: "\u5df2\u751f\u6210",
+      noMic: "\u6ca1\u6709\u68c0\u6d4b\u5230\u9ea6\u514b\u98ce\u3002",
+      emptyMic: "\u8fd8\u6ca1\u6709\u68c0\u6d4b\u5230\u9ea6\u514b\u98ce\u3002",
+      chooseOne: "\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u4e2a\u9ea6\u514b\u98ce\u3002",
+      startFailed: "\u5f55\u97f3\u542f\u52a8\u5931\u8d25",
+      download: "\u4e0b\u8f7d WAV",
+      all: "\u5168\u9009",
+      none: "\u53d6\u6d88\u5168\u9009",
+      permission: "\u8bf7\u5148\u6388\u6743\u6d4f\u89c8\u5668\u8bbf\u95ee\u9ea6\u514b\u98ce\u3002",
+    };
+
+    const permissionButton = document.querySelector("#permissionButton");
+    const refreshButton = document.querySelector("#refreshButton");
+    const selectAllButton = document.querySelector("#selectAllButton");
+    const recordButton = document.querySelector("#recordButton");
+    const stopButton = document.querySelector("#stopButton");
+    const devicesEl = document.querySelector("#devices");
+    const rawDevicesEl = document.querySelector("#rawDevices");
+    const statusEl = document.querySelector("#status");
+    const timerEl = document.querySelector("#timer");
+    const customFieldInput = document.querySelector("#customFieldInput");
+    const filenameTemplateInput = document.querySelector("#filenameTemplateInput");
+    const saveSettingsButton = document.querySelector("#saveSettingsButton");
+    const configSummaryEl = document.querySelector("#configSummary");
+
+    const state = {
+      devices: [],
+      rawDevices: [],
+      selected: new Set(),
+      recorders: [],
+      audioContext: null,
+      silentDestination: null,
+      hasPermission: false,
+      blockedKeywords: [],
+      nameMappings: [],
+      filenameTemplate: "<YYYYMMDD>_<\u81ea\u5b9a\u4e49\u5b57\u6bb5>_<\u6620\u5c04\u8bbe\u5907\u8bc6\u522b\u540d>",
+      customField: "",
+      startedAt: 0,
+      timerId: 0,
+      meterId: 0,
+      isRecording: false,
+    };
+
+    function setStatus(message, kind = "info") {
+      statusEl.textContent = message;
+      statusEl.style.color = kind === "error" ? "var(--danger)" : kind === "ok" ? "var(--ok)" : "var(--muted)";
+    }
+
+    function describeError(error) {
+      const name = error?.name || "\u672a\u77e5\u9519\u8bef";
+      const message = error?.message || "";
+      const tips = {
+        NotAllowedError: "\u6d4f\u89c8\u5668\u6216\u7cfb\u7edf\u7981\u6b62\u4e86\u9ea6\u514b\u98ce\u6743\u9650\u3002",
+        NotFoundError: "\u6d4f\u89c8\u5668\u627e\u4e0d\u5230\u8fd9\u4e2a\u8f93\u5165\u8bbe\u5907\u3002",
+        NotReadableError: "\u8bbe\u5907\u53ef\u80fd\u88ab\u5176\u4ed6\u7a0b\u5e8f\u5360\u7528\uff0c\u6216 Windows \u6ca1\u6709\u5141\u8bb8\u8bbf\u95ee\u3002",
+        OverconstrainedError: "\u6307\u5b9a\u7684\u8bbe\u5907 ID \u4e0d\u53ef\u7528\uff0c\u8bf7\u91cd\u65b0\u68c0\u6d4b\u8bbe\u5907\u3002",
+        SecurityError: "\u9875\u9762\u9700\u8981\u901a\u8fc7 localhost \u6253\u5f00\uff0c\u4e0d\u8981\u76f4\u63a5\u53cc\u51fb HTML \u6587\u4ef6\u3002",
+      };
+      return `${name}${message ? `: ${message}` : ""}${tips[name] ? ` - ${tips[name]}` : ""}`;
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      const tenths = Math.floor((ms % 1000) / 100);
+      return `${minutes}:${seconds}.${tenths}`;
+    }
+
+    function safeName(name) {
+      return (name || "microphone")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 80);
+    }
+
+    function yyyymmdd(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}${month}${day}`;
+    }
+
+    function searchableDeviceText(device) {
+      return [device.label, device.deviceId, device.groupId].filter(Boolean).join(" ").toLowerCase();
+    }
+
+    function isBlockedDevice(device) {
+      const haystack = searchableDeviceText(device);
+      return state.blockedKeywords.some((keyword) => haystack.includes(keyword.toLowerCase()));
+    }
+
+    function mappedDeviceName(device) {
+      const haystack = searchableDeviceText(device);
+      const found = state.nameMappings.find((mapping) => haystack.includes(mapping.keyword.toLowerCase()));
+      return found ? found.name : device.label;
+    }
+
+    function buildFilename(device) {
+      const mappedName = mappedDeviceName(device);
+      const replacements = {
+        "<\u81ea\u5b9a\u4e49\u5b57\u6bb5>": state.customField || "recording",
+        "<\u6620\u5c04\u8bbe\u5907\u8bc6\u522b\u540d>": mappedName || device.label || "microphone",
+        "<YYYYMMDD>": yyyymmdd(),
+      };
+      let filename = state.filenameTemplate || "<YYYYMMDD>_<\u81ea\u5b9a\u4e49\u5b57\u6bb5>_<\u6620\u5c04\u8bbe\u5907\u8bc6\u522b\u540d>";
+      for (const [token, value] of Object.entries(replacements)) {
+        filename = filename.split(token).join(value);
+      }
+      filename = safeName(filename) || `${yyyymmdd()}_recording`;
+      return `${filename}.wav`;
+    }
+
+    async function fetchOptionalText(path) {
+      try {
+        const response = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) return "";
+        return await response.text();
+      } catch {
+        return "";
+      }
+    }
+
+    function parseKeywordLines(content) {
+      return content
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"));
+    }
+
+    function parseNameMappings(content) {
+      return parseKeywordLines(content)
+        .map((line) => {
+          const separator = line.includes("=") ? "=" : line.includes("\t") ? "\t" : ",";
+          const index = line.indexOf(separator);
+          if (index <= 0) return null;
+          const keyword = line.slice(0, index).trim();
+          const name = line.slice(index + separator.length).trim();
+          return keyword && name ? { keyword, name } : null;
+        })
+        .filter(Boolean);
+    }
+
+    function parseSettings(content) {
+      const settings = {};
+      for (const line of parseKeywordLines(content)) {
+        const index = line.indexOf("=");
+        if (index <= 0) continue;
+        const key = line.slice(0, index).trim();
+        const value = line.slice(index + 1).trim();
+        settings[key] = value;
+      }
+      return settings;
+    }
+
+    async function loadConfig() {
+      const [blockedText, mappingText, settingsText] = await Promise.all([
+        fetchOptionalText("blocked-mics.txt"),
+        fetchOptionalText("mic-name-map.txt"),
+        fetchOptionalText("filename-settings.txt"),
+      ]);
+      state.blockedKeywords = parseKeywordLines(blockedText);
+      state.nameMappings = parseNameMappings(mappingText);
+      applyFilenameSettings(parseSettings(settingsText));
+      renderConfigSummary();
+    }
+
+    function renderConfigSummary() {
+      configSummaryEl.innerHTML = "";
+      const blocked = document.createElement("div");
+      blocked.textContent = `\u5c4f\u853d\u5173\u952e\u5b57\uff1a${state.blockedKeywords.length ? state.blockedKeywords.join("\uff0c") : "\u65e0"}`;
+      const mapped = document.createElement("div");
+      mapped.textContent = `\u540d\u79f0\u6620\u5c04\uff1a${state.nameMappings.length ? state.nameMappings.map((item) => `${item.keyword} => ${item.name}`).join("\uff0c") : "\u65e0"}`;
+      const settings = document.createElement("div");
+      settings.textContent = `TXT \u547d\u540d\u914d\u7f6e\uff1a${state.customField || "recording"} / ${state.filenameTemplate}`;
+      configSummaryEl.append(blocked, mapped, settings);
+    }
+
+    function applyFilenameSettings(settings) {
+      state.customField = settings.customField || state.customField || "";
+      state.filenameTemplate = settings.filenameTemplate || state.filenameTemplate;
+      customFieldInput.value = state.customField;
+      filenameTemplateInput.value = state.filenameTemplate;
+    }
+
+    function collectFilenameSettings() {
+      state.customField = customFieldInput.value.trim();
+      state.filenameTemplate = filenameTemplateInput.value.trim() || "<YYYYMMDD>_<\u81ea\u5b9a\u4e49\u5b57\u6bb5>_<\u6620\u5c04\u8bbe\u5907\u8bc6\u522b\u540d>";
+      customFieldInput.value = state.customField;
+      filenameTemplateInput.value = state.filenameTemplate;
+      renderConfigSummary();
+    }
+
+    async function saveFilenameSettingsToTxt() {
+      collectFilenameSettings();
+      const body = [
+        "# customField is used by <\u81ea\u5b9a\u4e49\u5b57\u6bb5>",
+        "# filenameTemplate supports <\u81ea\u5b9a\u4e49\u5b57\u6bb5> <\u6620\u5c04\u8bbe\u5907\u8bc6\u522b\u540d> <YYYYMMDD>",
+        `customField=${state.customField}`,
+        `filenameTemplate=${state.filenameTemplate}`,
+        "",
+      ].join("\n");
+
+      const response = await fetch("api/save-filename-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+        body: `data=${encodeURIComponent(body)}`,
+      });
+      if (!response.ok) throw new Error(await response.text());
+      setStatus("\u5df2\u4fdd\u5b58\u5230 filename-settings.txt\u3002", "ok");
+    }
+
+    function byDeviceId(deviceId) {
+      return `[data-device-id="${CSS.escape(deviceId)}"]`;
+    }
+
+    async function requestPermission() {
+      const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+      probe.getTracks().forEach((track) => track.stop());
+      state.hasPermission = true;
+    }
+
+    function devicesLookMasked(devices) {
+      return devices.some((device) => !device.label || !device.deviceId);
+    }
+
+    function uniqueAudioInputs(devices) {
+      const inputs = devices.filter((device) => device.kind === "audioinput");
+      const seen = new Set();
+      const result = [];
+
+      for (const [index, device] of inputs.entries()) {
+        const isAlias = device.deviceId === "default" || device.deviceId === "communications";
+        if (isAlias && inputs.length > 1) continue;
+        const labelKey = (device.label || "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+        const key = device.deviceId || `${labelKey}:${device.groupId}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        result.push({
+          deviceId: device.deviceId,
+          groupId: device.groupId,
+          label: device.label || `${text.mic} ${index + 1}`,
+          mappedLabel: mappedDeviceName(device),
+          alias: isAlias,
+        });
+      }
+
+      return result.filter((device) => !isBlockedDevice(device));
+    }
+
+    async function loadDevices(keepSelection = true) {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        setStatus(text.unsupported, "error");
+        return;
+      }
+
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      state.rawDevices = devices;
+      state.hasPermission = state.hasPermission || !devicesLookMasked(devices);
+      state.devices = uniqueAudioInputs(devices);
+
+      if (!keepSelection) state.selected.clear();
+      const knownIds = new Set(state.devices.map((device) => device.deviceId));
+      state.selected = new Set([...state.selected].filter((id) => knownIds.has(id)));
+      if (state.selected.size === 0) {
+        state.devices.forEach((device) => {
+          if (device.deviceId !== "communications") state.selected.add(device.deviceId);
+        });
+      }
+
+      renderRawDevices();
+      renderDevices();
+      recordButton.disabled = !state.hasPermission || state.devices.length === 0 || state.selected.size === 0 || state.isRecording;
+      const count = state.devices.length;
+      if (!state.hasPermission) {
+        setStatus("\u5f53\u524d\u770b\u5230\u7684\u662f\u672a\u6388\u6743\u72b6\u6001\u4e0b\u7684\u8bbe\u5907\u9884\u89c8\u3002\u8bf7\u70b9\u51fb\u53f3\u4e0a\u89d2\u201c\u6388\u6743\u5e76\u68c0\u6d4b\u9ea6\u514b\u98ce\u201d\u3002", "error");
+      } else {
+        setStatus(count ? `\u68c0\u6d4b\u5230 ${count} \u4e2a\u53ef\u5f55\u97f3\u9ea6\u514b\u98ce\u3002` : text.noMic, count ? "ok" : "info");
+      }
+    }
+
+    function renderRawDevices() {
+      if (state.rawDevices.length === 0) {
+        rawDevicesEl.innerHTML = '<div class="empty">\u6ca1\u6709\u8bbe\u5907\u4fe1\u606f\u3002</div>';
+        return;
+      }
+
+      rawDevicesEl.innerHTML = "";
+      state.rawDevices.forEach((device, index) => {
+        const item = document.createElement("div");
+        item.className = "raw-item";
+        const label = device.label || "\u672a\u6388\u6743\u6216\u65e0\u540d\u8bbe\u5907";
+        item.innerHTML = `
+          <span class="raw-kind"></span>
+          <div class="raw-label"></div>
+          <div class="raw-id"></div>
+          <div class="raw-group"></div>
+        `;
+        item.querySelector(".raw-kind").textContent = `${index + 1}. ${device.kind}`;
+        item.querySelector(".raw-label").textContent = label;
+        item.querySelector(".raw-id").textContent = `ID: ${device.deviceId || "-"}`;
+        item.querySelector(".raw-group").textContent = `Group: ${device.groupId || "-"}`;
+        rawDevicesEl.append(item);
+      });
+    }
+
+    function renderDevices() {
+      if (state.devices.length === 0) {
+        devicesEl.innerHTML = `<div class="empty">${text.emptyMic}</div>`;
+        return;
+      }
+
+      devicesEl.innerHTML = "";
+      for (const [index, device] of state.devices.entries()) {
+        const card = document.createElement("article");
+        card.className = "device";
+        card.dataset.deviceId = device.deviceId;
+        card.innerHTML = `
+          <div class="device-head">
+            <input type="checkbox" ${state.selected.has(device.deviceId) ? "checked" : ""} aria-label="\u9009\u62e9\u9ea6\u514b\u98ce">
+            <div>
+              <div class="name"></div>
+              <div class="meta"></div>
+            </div>
+          </div>
+          <div class="meter" aria-hidden="true"><span></span></div>
+          <div class="file-row"><span class="pill">${text.waiting}</span></div>
+        `;
+        card.querySelector(".name").textContent = device.mappedLabel || device.label;
+        card.querySelector(".meta").textContent = `\u539f\u59cb\u540d\u79f0 ${device.label} · \u8bbe\u5907 ${index + 1}${device.alias ? " · alias" : ""} · ID ${device.deviceId || "-"}${device.groupId ? ` · \u7ec4 ${device.groupId.slice(0, 8)}` : ""}`;
+        card.querySelector("input").addEventListener("change", (event) => {
+          if (event.target.checked) state.selected.add(device.deviceId);
+          else state.selected.delete(device.deviceId);
+          recordButton.disabled = !state.hasPermission || state.selected.size === 0 || state.isRecording;
+          selectAllButton.textContent = state.selected.size === state.devices.length ? text.none : text.all;
+        });
+        devicesEl.append(card);
+      }
+      selectAllButton.textContent = state.selected.size === state.devices.length ? text.none : text.all;
+    }
+
+    async function createRecorder(device) {
+      updateDeviceStatus(device.deviceId, "\u6b63\u5728\u6253\u5f00\u8bbe\u5907", "warn");
+      const constraints = device.deviceId
+        ? { audio: { deviceId: { exact: device.deviceId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }
+        : { audio: true };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+      const source = state.audioContext.createMediaStreamSource(stream);
+      const analyser = state.audioContext.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+
+      const processor = state.audioContext.createScriptProcessor(4096, 1, 1);
+      const chunks = [];
+      source.connect(processor);
+      processor.connect(state.silentDestination);
+      processor.onaudioprocess = (event) => {
+        if (!state.isRecording) return;
+        chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+      };
+
+      return { device, stream, source, analyser, processor, chunks, sampleRate: state.audioContext.sampleRate };
+    }
+
+    function encodeWav(chunks, sampleRate) {
+      const length = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+      const samples = new Float32Array(length);
+      let offset = 0;
+      for (const chunk of chunks) {
+        samples.set(chunk, offset);
+        offset += chunk.length;
+      }
+
+      const dataSize = samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      writeString(view, 0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(view, 8, "WAVE");
+      writeString(view, 12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let pos = 44;
+      for (let i = 0; i < samples.length; i += 1, pos += 2) {
+        const sample = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(pos, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      }
+
+      return new Blob([view], { type: "audio/wav" });
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i += 1) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    function updateMeters() {
+      const data = new Uint8Array(1024);
+      for (const recorder of state.recorders) {
+        recorder.analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (const value of data) {
+          const centered = (value - 128) / 128;
+          sum += centered * centered;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const width = Math.min(100, Math.round(rms * 260));
+        const card = devicesEl.querySelector(byDeviceId(recorder.device.deviceId));
+        if (card) card.querySelector(".meter > span").style.width = `${width}%`;
+      }
+    }
+
+    function setRecordingUi(isRecording) {
+      state.isRecording = isRecording;
+      permissionButton.disabled = isRecording;
+      refreshButton.disabled = isRecording;
+      selectAllButton.disabled = isRecording;
+      recordButton.disabled = isRecording || !state.hasPermission || state.selected.size === 0;
+      stopButton.disabled = !isRecording;
+      devicesEl.querySelectorAll("input").forEach((input) => input.disabled = isRecording);
+      devicesEl.querySelectorAll(".device").forEach((card) => {
+        card.classList.toggle("is-active", isRecording && state.selected.has(card.dataset.deviceId));
+      });
+    }
+
+    async function startRecording() {
+      if (!state.hasPermission) {
+        try {
+          await requestPermission();
+          await loadDevices();
+        } catch (error) {
+          setStatus(`\u5f55\u97f3\u524d\u9700\u8981\u5148\u6388\u6743\uff1a${describeError(error)}`, "error");
+          return;
+        }
+      }
+
+      if (state.selected.size === 0) {
+        setStatus(text.chooseOne, "error");
+        return;
+      }
+
+      clearPreviousDownloads();
+      setRecordingUi(true);
+      state.audioContext = new AudioContext();
+      state.silentDestination = state.audioContext.createMediaStreamDestination();
+      await state.audioContext.resume();
+      state.recorders = [];
+
+      const failures = [];
+      const selectedDevices = state.devices.filter((device) => state.selected.has(device.deviceId));
+      for (const device of selectedDevices) {
+        try {
+          const recorder = await createRecorder(device);
+          state.recorders.push(recorder);
+          updateDeviceStatus(device.deviceId, text.recording, "ok");
+        } catch (error) {
+          failures.push(`${device.label}: ${describeError(error)}`);
+          updateDeviceStatus(device.deviceId, "\u6253\u5f00\u5931\u8d25", "error");
+        }
+      }
+
+      if (state.recorders.length === 0) {
+        await stopRecording(true);
+        setStatus(`${text.startFailed}: ${failures.join(" | ")}`, "error");
+        return;
+      }
+
+      state.startedAt = performance.now();
+      state.timerId = window.setInterval(() => {
+        timerEl.textContent = formatTime(performance.now() - state.startedAt);
+      }, 100);
+      state.meterId = window.setInterval(updateMeters, 90);
+      setStatus(`\u6b63\u5728\u540c\u65f6\u5f55\u5236 ${state.recorders.length} \u4e2a\u9ea6\u514b\u98ce${failures.length ? `\uff0c${failures.length} \u4e2a\u8bbe\u5907\u6253\u5f00\u5931\u8d25\u3002` : "\u3002"}`, failures.length ? "error" : "info");
+    }
+
+    async function stopRecording(discard = false) {
+      const wasRecording = state.isRecording;
+      setRecordingUi(false);
+      window.clearInterval(state.timerId);
+      window.clearInterval(state.meterId);
+      state.timerId = 0;
+      state.meterId = 0;
+
+      const stoppedRecorders = state.recorders;
+      state.recorders = [];
+
+      for (const recorder of stoppedRecorders) {
+        recorder.processor.disconnect();
+        recorder.source.disconnect();
+        recorder.stream.getTracks().forEach((track) => track.stop());
+      }
+      if (state.audioContext) await state.audioContext.close();
+      state.audioContext = null;
+      state.silentDestination = null;
+
+      devicesEl.querySelectorAll(".meter > span").forEach((meter) => meter.style.width = "0%");
+
+      if (!discard && wasRecording) {
+        for (const recorder of stoppedRecorders) {
+          const blob = encodeWav(recorder.chunks, recorder.sampleRate);
+          const url = URL.createObjectURL(blob);
+          const filename = buildFilename(recorder.device);
+          setDeviceDownload(recorder.device.deviceId, url, filename, blob.size);
+        }
+        setStatus(`${text.generated} ${stoppedRecorders.length} \u4e2a WAV \u6587\u4ef6\u3002`, "ok");
+      }
+    }
+
+    function clearPreviousDownloads() {
+      for (const anchor of devicesEl.querySelectorAll("a.download")) {
+        URL.revokeObjectURL(anchor.href);
+      }
+      devicesEl.querySelectorAll(".file-row").forEach((row) => {
+        row.innerHTML = `<span class="pill">${text.waiting}</span>`;
+      });
+      timerEl.textContent = "00:00.0";
+    }
+
+    function updateDeviceStatus(deviceId, label, kind = "info") {
+      const card = devicesEl.querySelector(byDeviceId(deviceId));
+      if (!card) return;
+      card.querySelector(".file-row").innerHTML = `<span class="pill ${kind}">${label}</span>`;
+    }
+
+    function setDeviceDownload(deviceId, url, filename, size) {
+      const card = devicesEl.querySelector(byDeviceId(deviceId));
+      if (!card) return;
+      const row = card.querySelector(".file-row");
+      const sizeMb = (size / 1024 / 1024).toFixed(2);
+      row.innerHTML = "";
+      const link = document.createElement("a");
+      link.className = "download";
+      link.href = url;
+      link.download = filename;
+      link.textContent = text.download;
+      const pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = `${sizeMb} MB`;
+      row.append(link, pill);
+    }
+
+    permissionButton.addEventListener("click", async () => {
+      try {
+        await loadConfig();
+        await requestPermission();
+        await loadDevices();
+      } catch (error) {
+        setStatus(`\u65e0\u6cd5\u8bbf\u95ee\u9ea6\u514b\u98ce\uff1a${describeError(error)}`, "error");
+      }
+    });
+
+    refreshButton.addEventListener("click", async () => {
+      try {
+        await loadConfig();
+        await requestPermission();
+        await loadDevices();
+      } catch (error) {
+        setStatus(`\u68c0\u6d4b\u5931\u8d25\uff1a${describeError(error)}`, "error");
+      }
+    });
+
+    selectAllButton.addEventListener("click", () => {
+      const allSelected = state.devices.length > 0 && state.devices.every((device) => state.selected.has(device.deviceId));
+      state.selected.clear();
+      if (!allSelected) state.devices.forEach((device) => state.selected.add(device.deviceId));
+      renderDevices();
+      recordButton.disabled = !state.hasPermission || state.selected.size === 0 || state.isRecording;
+      selectAllButton.textContent = allSelected ? text.all : text.none;
+    });
+
+    customFieldInput.addEventListener("change", collectFilenameSettings);
+    filenameTemplateInput.addEventListener("change", collectFilenameSettings);
+    saveSettingsButton.addEventListener("click", async () => {
+      try {
+        await saveFilenameSettingsToTxt();
+      } catch (error) {
+        setStatus(`\u4fdd\u5b58 TXT \u5931\u8d25\uff1a${describeError(error)}`, "error");
+      }
+    });
+
+    recordButton.addEventListener("click", startRecording);
+    stopButton.addEventListener("click", () => stopRecording(false));
+
+    navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+      if (!state.isRecording) loadDevices().catch((error) => setStatus(`\u8bbe\u5907\u53d8\u5316\u68c0\u6d4b\u5931\u8d25\uff1a${describeError(error)}`, "error"));
+    });
+
+    loadConfig()
+      .then(() => loadDevices())
+      .catch(() => {
+        setStatus(text.permission);
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+EDIFIER=耳机
+AIRHUG19-2=02音络
+Speaker 800=维度科技
+AIMIC-M12=05思必驰
+M702=06维海德
+a3b92de463c6d841392d1fac989350aa1872650ddc8adfd39f7b199394234dc4=07臻为科技
+0ad3ec43a209e3ff6e3c18eab20b831fde65f2d34be4c74a88c225b53ec8aabe=08臻为科技
+# Format: keyword=custom name
+# Matching is case-insensitive. The first matching line is used.
+# The keyword is matched against microphone label, device ID, and group ID.
+#
+# Examples:
+# USB Audio=Desk Mic
+# Webcam=Camera Mic
+# Realtek=Laptop Mic

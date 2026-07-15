@@ -1,0 +1,4 @@
+# customField is used by <自定义字段>
+# filenameTemplate supports <自定义字段> <映射设备识别名> <YYYYMMDD>
+customField=L1
+filenameTemplate=<自定义字段>_<映射设备识别名>_<YYYYMMDD>

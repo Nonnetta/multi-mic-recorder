@@ -1,0 +1,11 @@
+Voicemeeter
+tranScreen
+麦克风阵列
+# One keyword per line. Matching is case-insensitive.
+# If a microphone label, device ID, or group ID contains the keyword,
+# it will be hidden from the recordable microphone list.
+#
+# Examples:
+# default
+# communications
+# Webcam
